@@ -75,7 +75,17 @@ const auth = { Authorization: "Bearer " + KEY };
   ck("crew list hides budget", /150/.test($("crew").textContent), false);
   w.document.querySelector('[data-v="nicoliving"]').click(); $("budget").value = "160"; await send(); ck("second send updates", store.size, 1);
 
-  const a = open("miami-admin.html", "https://x/miami-admin#" + KEY); await tick();
+  // Someone with no budget must not be assumed to pay the lowest one.
+  const extra = { ...base, token: "c".repeat(32), name: "Di", arrive: "2027-03-25", leave: "2027-03-26", budget: null };
+  await call("/miami-api", "POST", extra);
+  let a = open("miami-admin.html", "https://x/miami-admin#" + KEY); await tick();
+  const cell = () => a.document.querySelector("#nights tr td:last-child").textContent;
+  ck("blank budget not counted", cell(), "$1601 of 2 answered");
+  await call("/miami-api", "POST", { ...extra, budget: 100 });
+  a = open("miami-admin.html", "https://x/miami-admin#" + KEY); await tick();
+  ck("two budgets: lowest times two", cell(), "$200");
+  await call("/miami-api/admin", "DELETE", { id: [...store.keys()].find(k => JSON.parse(store.get(k).v).name === "Di").slice(6) }, auth);
+  a = open("miami-admin.html", "https://x/miami-admin#" + KEY); await tick();
   ck("admin nights", a.document.querySelectorAll("#nights tr").length, 4);
   ck("admin budget shown", /\$160/.test(a.document.getElementById("people").textContent), true);
   ck("admin shows Nico option", /Wants Nico's living room/.test(a.document.getElementById("people").textContent), true);
