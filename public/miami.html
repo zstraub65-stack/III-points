@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .choices{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
 .choices button{min-height:50px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;line-height:1.2}
 .choices button[aria-pressed=true]{background:var(--coral);border-color:var(--ink)}
+#room{grid-template-columns:repeat(6,1fr)}#room button{grid-column:span 2}#room button:nth-child(n+4){grid-column:span 3}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:5px}
 .cal span{text-align:center;font-size:13px;color:var(--soft)}
 .cal button{min-height:50px;padding:0;border:0;background:var(--card);line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
@@ -91,7 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section>
 <h2 id="rl">Sleeping setup</h2>
 <div class="choices" id="room" role="group" aria-labelledby="rl" style="margin-top:8px">
-<button type="button" data-v="share">Can share a bed</button><button type="button" data-v="bed">Need my own bed</button><button type="button" data-v="room">Want my own room</button>
+<button type="button" data-v="share">Can share a bed</button><button type="button" data-v="bed">Need my own bed</button><button type="button" data-v="room">Want my own room</button><button type="button" data-v="nicobed">Nico's bed</button><button type="button" data-v="nicoliving">Nico's living room</button>
 </div>
 </section>
 <section>

@@ -73,11 +73,12 @@ const auth = { Authorization: "Bearer " + KEY };
   ck("form saved", [...store.values()].map(x => { const v = JSON.parse(x.v); return [v.name, v.arrive, v.leave, v.budget]; }), [["Cy  b", "2027-03-25", "2027-03-29", 150]]);
   ck("own row shown", $("list").children.length, 1);
   ck("crew list hides budget", /150/.test($("crew").textContent), false);
-  $("budget").value = "160"; await send(); ck("second send updates", store.size, 1);
+  w.document.querySelector('[data-v="nicoliving"]').click(); $("budget").value = "160"; await send(); ck("second send updates", store.size, 1);
 
   const a = open("miami-admin.html", "https://x/miami-admin#" + KEY); await tick();
   ck("admin nights", a.document.querySelectorAll("#nights tr").length, 4);
   ck("admin budget shown", /\$160/.test(a.document.getElementById("people").textContent), true);
+  ck("admin shows Nico option", /Wants Nico's living room/.test(a.document.getElementById("people").textContent), true);
   a.document.querySelector("#people button").click(); await tick(); ck("admin remove", store.size, 0);
   const n = open("miami-admin.html", "https://x/miami-admin"); await tick();
   ck("no key, no data", n.document.getElementById("all").hidden, true);

@@ -261,7 +261,7 @@ async function handleMiami(request, env, url) {
   const shared = { name, status: b.status, arrive, leave };
   const secret = {
     budget: !out && b.budget != null && n > 0 && n <= 5000 ? n : null,
-    room: !out && ["share", "bed", "room"].includes(b.room) ? b.room : "",
+    room: !out && ["share", "bed", "room", "nicobed", "nicoliving"].includes(b.room) ? b.room : "",
     note: out ? "" : text(b.note, 200),
     updated: Date.now(),
   };
