@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <header><div>
 <h1>Miami Music Week</h1>
-<p>March 22 to 28, 2027. Add your dates and budget so Zack can start looking for a place.</p>
+<p>March 22 to 30, 2027. Add your dates and budget so Zack can start looking for a place.</p>
 </div></header>
 <main>
 <form id="f" novalidate>
@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="details">
 <section>
 <h2 id="dl">When?</h2>
-<p class="hint">Tap the day you arrive, then the day you leave. <br><i class="key"></i>Music Week</p>
+<p class="hint">Tap the day you arrive, then the day you leave. <br><i class="key"></i>Trip dates</p>
 <div class="cal" id="cal" role="group" aria-labelledby="dl"></div>
 <p id="when" aria-live="polite"></p>
 <label class="check"><input type="checkbox" id="nodates"> I don't know my dates yet</label>
@@ -122,13 +122,13 @@ function fmt(iso){return d(iso).toLocaleDateString("en-US",{weekday:"short",mont
 function nights(a,z){return Math.round((d(z)-d(a))/864e5)}
 function nn(n){return n+(n===1?" night":" nights")}
 
-// Mon Mar 15 to Sun Apr 4: a week either side of Music Week.
+// Mon Mar 15 to Tue Mar 30. The trip runs Mar 22 to 30, with a week before it for early arrivals.
 var days=[];
-for(var i=0;i<21;i++)days.push(new Date(Date.UTC(2027,2,15+i)).toISOString().slice(0,10));
+for(var i=0;i<16;i++)days.push(new Date(Date.UTC(2027,2,15+i)).toISOString().slice(0,10));
 ["M","T","W","T","F","S","S"].forEach(function(x){var e=document.createElement("span");e.textContent=x;e.setAttribute("aria-hidden","true");$("cal").append(e)});
 days.forEach(function(iso,i){
   var e=document.createElement("button");e.type="button";e.dataset.d=iso;
-  if(i===0||iso==="2027-04-01"){var m=document.createElement("small");m.textContent=iso.slice(5,7)==="04"?"Apr":"Mar";e.append(m)}
+  if(i===0){var m=document.createElement("small");m.textContent="Mar";e.append(m)}
   e.append(String(+iso.slice(8)));e.setAttribute("aria-label",fmt(iso));
   e.onclick=function(){
     if(!s.arrive||s.leave||iso<=s.arrive){s.arrive=iso;s.leave=""}else s.leave=iso;
@@ -144,7 +144,7 @@ function draw(){
   ["status","room"].forEach(function(k){$(k).querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===s[k]))})});
   $("cal").querySelectorAll("button").forEach(function(b){
     var x=b.dataset.d,end=x===s.arrive||x===s.leave;
-    b.className=(x>="2027-03-22"&&x<="2027-03-28"?"mmw ":"")+(end?"end ":"")+(s.leave&&x>s.arrive&&x<s.leave?"in ":"")+(x===s.arrive?"a ":"")+(x===s.leave?"z":"");
+    b.className=(x>="2027-03-22"&&x<="2027-03-30"?"mmw ":"")+(end?"end ":"")+(s.leave&&x>s.arrive&&x<s.leave?"in ":"")+(x===s.arrive?"a ":"")+(x===s.leave?"z":"");
     b.setAttribute("aria-pressed",String(!!end));
   });
   $("when").textContent=s.leave?fmt(s.arrive)+" to "+fmt(s.leave)+", "+nn(nights(s.arrive,s.leave)):s.arrive?"Arriving "+fmt(s.arrive)+". Now tap the day you leave.":"";
