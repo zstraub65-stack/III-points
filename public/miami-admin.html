@@ -45,7 +45,7 @@ input{font:inherit;width:110px;padding:10px;border:2px solid var(--line);border-
 (function(){
 var $=function(i){return document.getElementById(i)},key=decodeURIComponent(location.hash.slice(1));
 try{if(key)localStorage.setItem("mmw27-admin",key);else key=localStorage.getItem("mmw27-admin")||""}catch(e){}
-var ROOM={share:"Can share a bed",bed:"Needs own bed",room:"Wants own room"},people=[];
+var ROOM={share:"Can share a bed",bed:"Needs own bed",room:"Wants own room",nicobed:"Wants Nico's bed",nicoliving:"Wants Nico's living room"},people=[];
 function fmt(iso){return new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})}
 function el(t,x){var e=document.createElement(t);e.textContent=x;return e}
 function usd(n){return "$"+n.toLocaleString("en-US")}
