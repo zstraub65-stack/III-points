@@ -17,7 +17,9 @@ scattered constants; finishing that generalisation is the active project. Read
 
 ```
 public/index.html   the entire app, ~124 KB, no build step
-worker-entry.js     /picks API; everything else falls through to static assets
+public/miami.html   Miami Music Week 2027 headcount form, separate from the board
+public/miami-admin.html   owner's view of it, including budgets
+worker-entry.js     /picks and /miami-api; everything else is static assets
 wrangler.jsonc      config, including the KV binding (never use the dashboard)
 tests/              node + jsdom, run with `npm test`
 ```
@@ -36,7 +38,8 @@ tests/              node + jsdom, run with `npm test`
 3. **KV free tier allows 1,000 list operations a day.** Never add a `list()` to a
    read path. Board state is one aggregate key, `board:<name>`, for exactly this
    reason; a previous per-person layout burned the daily cap in under two hours
-   with a single viewer.
+   with a single viewer. The one exception is `/miami-api`, which lists once per
+   page load. Never make those pages poll.
 4. **POST /picks is a partial update.** Only the fields present in the body are
    written. Never send a whole-person object; it will clobber a concurrent
    check-in or someone's picks.
@@ -62,6 +65,9 @@ tests/              node + jsdom, run with `npm test`
    storage prefix together.** The prefix (`edc26-`) and default board (`edc`)
    namespace everyone's picks; bumping them is a deliberate reset, not a
    rename, and it is how a new festival starts clean.
+10. **Budgets on the Miami page are private.** Budget, room and note are stored in
+   the KV value only. The public GET reads metadata only. The owner's key is not
+   in this repo, only its hash. The repo is public, so never commit the key.
 
 ## Deploying
 

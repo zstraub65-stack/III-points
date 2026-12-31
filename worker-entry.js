@@ -190,11 +190,93 @@ async function handlePicks(request, env, url) {
   return json({ error: "method_not_allowed" }, 405);
 }
 
+/**
+ * Miami Music Week headcount. Page at /miami, owner's page at /miami-admin.
+ *
+ *   GET    /miami-api         names, status and dates. Never budgets.
+ *   POST   /miami-api         save one reply, identified by a secret browser token
+ *   GET    /miami-api/admin   everything (needs the owner's key)
+ *   DELETE /miami-api/admin   { id } removes one reply
+ *
+ * PRIVACY: budget, room setup and note live only in the KV value. The public
+ * read is built from KV metadata alone and never opens a value, so it has no
+ * private field to leak. Keep it that way.
+ *
+ * One key per person, unlike boards, because a dozen people answering the same
+ * group text would overwrite each other in a shared key. That costs one list()
+ * per page load, which is fine only because the page never polls.
+ */
+const MMW = "mmw27:";
+const MMW_EXPIRES = Date.UTC(2027, 4, 1) / 1000;   // replies delete themselves 1 May 2027
+// SHA-256 of the owner's key. The key itself is random and is not in this repo.
+const MMW_ADMIN = "a117dddc8eae843a9f961e565c54ec7bce6cbaae7f5f8fda34cf9fbe94d5b734";
+
+async function sha256(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function handleMiami(request, env, url) {
+  if (!env.PICKS) return json({ error: "kv_not_bound" }, 500);
+  const text = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001F<>]/g, " ").trim().slice(0, max);
+  const list = async () => (await env.PICKS.list({ prefix: MMW, limit: 100 })).keys;
+  const readBody = async () => { try { return (await request.json()) || {}; } catch (e) { return {}; } };
+
+  if (url.pathname === "/miami-api/admin") {
+    const key = (request.headers.get("Authorization") || "").replace(/^Bearer /, "");
+    if ((await sha256(key)) !== MMW_ADMIN) return json({ error: "unauthorized" }, 401);
+    if (request.method === "GET") {
+      const rows = await Promise.all((await list()).map(async (k) => {
+        const v = await env.PICKS.get(k.name, "json");
+        return v && { id: k.name.slice(MMW.length), ...v };
+      }));
+      return json({ people: rows.filter(Boolean).sort((a, b) => a.updated - b.updated) });
+    }
+    if (request.method === "DELETE") {
+      const id = clean((await readBody()).id, 32);
+      if (!id) return json({ error: "missing_id" }, 400);
+      await env.PICKS.delete(MMW + id);
+      return json({ ok: true });
+    }
+    return json({ error: "method_not_allowed" }, 405);
+  }
+
+  if (request.method === "GET") {
+    return json({ people: (await list()).map((k) => ({ id: k.name.slice(MMW.length), ...k.metadata })) });
+  }
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+
+  const b = await readBody();
+  if (!/^[0-9a-f]{32}$/.test(b.token || "")) return json({ error: "bad_token" }, 400);
+  const name = text(b.name, 24);
+  if (!name) return json({ error: "missing_name" }, 400);
+  if (!["in", "maybe", "out"].includes(b.status)) return json({ error: "bad_status" }, 400);
+
+  const out = b.status === "out";
+  const day = (v) => (typeof v === "string" && /^2027-0[34]-\d\d$/.test(v) ? v : "");
+  let arrive = out ? "" : day(b.arrive), leave = out ? "" : day(b.leave);
+  if (!arrive || !leave || leave <= arrive) arrive = leave = "";
+  const n = Math.round(Number(b.budget));
+
+  const shared = { name, status: b.status, arrive, leave };
+  const secret = {
+    budget: !out && b.budget != null && n > 0 && n <= 5000 ? n : null,
+    room: !out && ["share", "bed", "room"].includes(b.room) ? b.room : "",
+    note: out ? "" : text(b.note, 200),
+    updated: Date.now(),
+  };
+  // The public id is a hash, so seeing it does not let anyone edit the reply.
+  const id = (await sha256(b.token)).slice(0, 32);
+  await env.PICKS.put(MMW + id, JSON.stringify({ ...shared, ...secret }), { metadata: shared, expiration: MMW_EXPIRES });
+  return json({ ok: true, person: { id, ...shared } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === "/picks") return handlePicks(request, env, url);
+    if (url.pathname === "/miami-api" || url.pathname === "/miami-api/admin") return handleMiami(request, env, url);
 
     // Everything else is the page itself.
     if (env.ASSETS) return env.ASSETS.fetch(request);

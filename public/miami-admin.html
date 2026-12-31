@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miami Music Week: replies</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--sea:#e4f3ef;--ink:#0f3533;--soft:#4a6b68;--line:#a9cbc4;--sun:#ffd23f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:28px;line-height:1.1;margin:0 0 6px}h2{font-size:20px;margin:34px 0 4px}
+p{margin:0 0 12px}.soft{color:var(--soft);font-size:15px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 0 9px 10px;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}th{font-size:14px;color:var(--soft);border:0;vertical-align:bottom}
+article{background:#fff;border-radius:12px;padding:14px 16px;margin:0 0 10px}
+article h3{margin:0;font-size:18px;overflow-wrap:anywhere}article p{margin:2px 0;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;min-height:44px;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.try{display:flex;gap:10px;align-items:center;margin:0 0 8px}
+input{font:inherit;width:110px;padding:10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.warn{background:var(--sun);border-radius:10px;padding:10px 14px}
+</style>
+</head>
+<body><main>
+<h1>Miami Music Week replies</h1>
+<p id="top" class="soft" role="status">Loading...</p>
+<div id="all" hidden>
+<p id="dupes" class="warn" hidden></p>
+<h2>Budgets</h2>
+<p id="bud"></p>
+<div class="try"><label for="price">If each person pays</label> <span>$<input id="price" type="number" inputmode="numeric" min="0"></span></div>
+<p id="fits" aria-live="polite"></p>
+<h2>By night</h2>
+<p class="soft">Max price is the most a place can cost that night, split evenly between everyone in and maybe, before someone goes over budget. A * means someone there hasn't given a budget.</p>
+<table><thead><tr><th>Night of</th><th>In</th><th>Maybe</th><th>Max price</th></tr></thead><tbody id="nights"></tbody></table>
+<h2>Everyone</h2>
+<div id="people"></div>
+</div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},key=decodeURIComponent(location.hash.slice(1));
+try{if(key)localStorage.setItem("mmw27-admin",key);else key=localStorage.getItem("mmw27-admin")||""}catch(e){}
+var ROOM={share:"Can share a bed",bed:"Needs own bed",room:"Wants own room"},people=[];
+function fmt(iso){return new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})}
+function el(t,x){var e=document.createElement(t);e.textContent=x;return e}
+function usd(n){return "$"+n.toLocaleString("en-US")}
+function api(m,b){return fetch("/miami-api/admin",{method:m,headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:b&&JSON.stringify(b)}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function fits(){
+  var p=+$("price").value,a=people.filter(function(x){return x.status!=="out"}),k=a.filter(function(x){return x.budget!=null});
+  var over=k.filter(function(x){return x.budget<p});
+  $("fits").textContent=!p?"Type a price per person, per night.":(k.length-over.length)+" of "+k.length+" are fine with "+usd(p)+"."+(over.length?" Over budget for "+over.map(function(x){return x.name}).join(", ")+".":"")+(a.length>k.length?" "+(a.length-k.length)+" gave no budget.":"");
+}
+function draw(){
+  var c=function(s){return people.filter(function(x){return x.status===s}).length};
+  $("top").textContent=c("in")+" in, "+c("maybe")+" maybe, "+c("out")+" can't make it. New replies can take a minute to show up.";
+  $("all").hidden=!people.length;
+  if(!people.length){$("top").textContent="No replies yet.";return}
+  var seen={},dup=[];people.forEach(function(x){var n=x.name.toLowerCase();if(seen[n]&&dup.indexOf(x.name)<0)dup.push(x.name);seen[n]=1});
+  $("dupes").hidden=!dup.length;$("dupes").textContent="More than one reply from: "+dup.join(", ")+". They may have used a second phone or browser. Remove the older one below.";
+  var act=people.filter(function(x){return x.status!=="out"}),b=act.filter(function(x){return x.budget!=null}).map(function(x){return x.budget}).sort(function(x,y){return x-y}),h=b.length>>1;
+  $("bud").textContent=b.length?"Per person, per night: lowest "+usd(b[0])+", middle "+usd(b.length%2?b[h]:Math.round((b[h-1]+b[h])/2))+", highest "+usd(b[b.length-1])+".":"No budgets yet.";
+  fits();
+  $("nights").replaceChildren();
+  for(var i=0;i<20;i++){
+    var n=new Date(Date.UTC(2027,2,15+i)).toISOString().slice(0,10),t=act.filter(function(x){return x.arrive&&x.arrive<=n&&x.leave>n});
+    if(!t.length)continue;
+    var k=t.filter(function(x){return x.budget!=null}),low=Math.min.apply(null,k.map(function(x){return x.budget})),tr=document.createElement("tr"),yes=t.filter(function(x){return x.status==="in"}).length;
+    tr.append(el("td",fmt(n)),el("td",yes),el("td",t.length-yes),el("td",k.length?usd(low*t.length)+(k.length<t.length?"*":""):"No budgets"));$("nights").append(tr);
+  }
+  if(!$("nights").children.length){var r=document.createElement("tr"),d=el("td","No dates yet.");d.colSpan=4;r.append(d);$("nights").append(r)}
+  $("people").replaceChildren.apply($("people"),people.map(function(x){
+    var a=document.createElement("article");
+    a.append(el("h3",x.name+({in:"",maybe:" (maybe)",out:" (can't make it)"})[x.status]));
+    if(x.status!=="out"){
+      a.append(el("p",x.arrive?fmt(x.arrive)+" to "+fmt(x.leave)+", "+Math.round((new Date(x.leave)-new Date(x.arrive))/864e5)+" night(s)":"Dates TBD"));
+      a.append(el("p",(x.budget==null?"No budget given":"Up to "+usd(x.budget)+" a night")+(x.room?". "+ROOM[x.room]+".":"")));
+      if(x.note)a.append(el("p","\u201c"+x.note+"\u201d"));
+    }
+    a.append(el("p","Sent "+new Date(x.updated).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})));a.lastChild.className="soft";
+    var b=el("button","Remove");b.setAttribute("aria-label","Remove "+x.name);
+    b.onclick=function(){if(!confirm("Remove "+x.name+"'s reply?"))return;b.disabled=true;api("DELETE",{id:x.id}).then(function(){people=people.filter(function(y){return y.id!==x.id});draw()}).catch(function(){b.disabled=false;b.textContent="Didn't work. Try again"})};
+    a.append(b);return a;
+  }));
+}
+$("price").oninput=fits;
+api("GET").then(function(j){people=j.people;draw()}).catch(function(e){$("top").textContent=e===401?"This page needs your private link. Open the full link, including everything after the #.":"Couldn't load the replies. Refresh to try again."});
+})();
+</script>
+</body></html>

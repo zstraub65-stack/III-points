@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miami Music Week: who's coming?</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Miami Music Week: who's coming?">
+<meta property="og:description" content="Add your dates and your budget. Takes a minute, and only Zack sees the budget.">
+<meta name="theme-color" content="#ffd23f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<style>
+:root{--sea:#e4f3ef;--ink:#0f3533;--soft:#4a6b68;--line:#a9cbc4;--coral:#ff6a52;--sun:#ffd23f;--card:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--sun);padding:34px 20px 28px}
+header>div,main{max-width:540px;margin:0 auto}
+h1{font:400 clamp(42px,13vw,64px)/.95 "Bagel Fat One",system-ui,sans-serif;margin:0 0 12px;text-wrap:balance}
+header p{margin:0;max-width:34ch}
+main{padding:28px 20px 60px}
+h2{font-size:20px;margin:0 0 4px}
+section{margin:0 0 32px}
+.hint{color:var(--soft);font-size:15px;margin:0 0 12px}
+label.big{display:block;font-weight:700;font-size:20px;margin-bottom:8px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;min-height:50px}
+textarea{resize:vertical}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.choices{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.choices button{min-height:50px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;line-height:1.2}
+.choices button[aria-pressed=true]{background:var(--coral);border-color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:5px}
+.cal span{text-align:center;font-size:13px;color:var(--soft)}
+.cal button{min-height:50px;padding:0;border:0;background:var(--card);line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
+.cal button small{display:block;font-size:11px;font-weight:500}
+.cal button.mmw{box-shadow:inset 0 -5px var(--sun)}
+.cal button.in{background:#ffc3b8}
+.cal button.end{background:var(--coral)}
+.cal button.a{border-radius:12px 0 0 12px}.cal button.z{border-radius:0 12px 12px 0}
+.key{display:inline-block;width:18px;height:5px;background:var(--sun);vertical-align:middle;margin-right:6px}
+#when{font-weight:700;margin:12px 0 8px;min-height:1.45em}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--ink)}
+.private{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:20px 18px}
+.private section:last-child{margin:0}
+.lock{font-weight:700;margin:0 0 20px}
+.money{position:relative}.money b{position:absolute;left:14px;top:12px}.money input{padding-left:30px}
+.go{width:100%;min-height:58px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:19px}
+.go:disabled{opacity:.6}
+#msg{min-height:1.5em;font-weight:600;margin:12px 0 0}
+#crew ul{list-style:none;margin:0;padding:0}
+#crew li{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+#crew li b{overflow-wrap:anywhere}#crew li span{text-align:right;color:var(--soft);flex:none}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Miami Music Week</h1>
+<p>March 22 to 28, 2027. Add your dates and budget so Zack can start looking for a place.</p>
+</div></header>
+<main>
+<form id="f" novalidate>
+<section>
+<label class="big" for="name">Your name</label>
+<input id="name" type="text" maxlength="24" autocomplete="given-name">
+</section>
+<section>
+<h2 id="sl">Are you coming?</h2>
+<div class="choices" id="status" role="group" aria-labelledby="sl" style="margin-top:8px">
+<button type="button" data-v="in">I'm in</button><button type="button" data-v="maybe">Maybe</button><button type="button" data-v="out">Can't make it</button>
+</div>
+</section>
+<div id="details">
+<section>
+<h2 id="dl">When?</h2>
+<p class="hint">Tap the day you arrive, then the day you leave. <br><i class="key"></i>Music Week</p>
+<div class="cal" id="cal" role="group" aria-labelledby="dl"></div>
+<p id="when" aria-live="polite"></p>
+<label class="check"><input type="checkbox" id="nodates"> I don't know my dates yet</label>
+</section>
+<div class="private">
+<p class="lock">Only Zack sees this part. The group doesn't.</p>
+<section>
+<label class="big" for="budget">Most you'd pay per night</label>
+<p class="hint">Just your share, not the whole room. Leave it blank if you're not sure.</p>
+<div class="money"><b>$</b><input id="budget" type="number" inputmode="numeric" min="0" max="5000" step="1"></div>
+</section>
+<section>
+<h2 id="rl">Sleeping setup</h2>
+<div class="choices" id="room" role="group" aria-labelledby="rl" style="margin-top:8px">
+<button type="button" data-v="share">Can share a bed</button><button type="button" data-v="bed">Need my own bed</button><button type="button" data-v="room">Want my own room</button>
+</div>
+</section>
+<section>
+<label class="big" for="note">Anything else?</label>
+<textarea id="note" rows="2" maxlength="200" placeholder="Rooming with someone, driving down..."></textarea>
+</section>
+</div>
+</div>
+<p style="margin:28px 0 0"><button class="go" id="go">Send</button></p>
+<p id="msg" role="status"></p>
+</form>
+<section id="crew" style="margin-top:28px">
+<h2>Who's coming so far</h2>
+<p class="hint">Everyone can see names and dates.</p>
+<ul id="list"></ul>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},API="/miami-api",P="mmw27-";
+function load(k){try{return localStorage.getItem(P+k)}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(P+k,v)}catch(e){}}
+var token=load("token");
+if(!token){var b=crypto.getRandomValues(new Uint8Array(16));token=Array.from(b,function(x){return x.toString(16).padStart(2,"0")}).join("");save("token",token)}
+var s={status:"in",arrive:"",leave:"",room:""},rows=[],mine=null;
+function d(iso){return new Date(iso+"T12:00:00Z")}
+function fmt(iso){return d(iso).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})}
+function nights(a,z){return Math.round((d(z)-d(a))/864e5)}
+function nn(n){return n+(n===1?" night":" nights")}
+
+// Mon Mar 15 to Sun Apr 4: a week either side of Music Week.
+var days=[];
+for(var i=0;i<21;i++)days.push(new Date(Date.UTC(2027,2,15+i)).toISOString().slice(0,10));
+["M","T","W","T","F","S","S"].forEach(function(x){var e=document.createElement("span");e.textContent=x;e.setAttribute("aria-hidden","true");$("cal").append(e)});
+days.forEach(function(iso,i){
+  var e=document.createElement("button");e.type="button";e.dataset.d=iso;
+  if(i===0||iso==="2027-04-01"){var m=document.createElement("small");m.textContent=iso.slice(5,7)==="04"?"Apr":"Mar";e.append(m)}
+  e.append(String(+iso.slice(8)));e.setAttribute("aria-label",fmt(iso));
+  e.onclick=function(){
+    if(!s.arrive||s.leave||iso<=s.arrive){s.arrive=iso;s.leave=""}else s.leave=iso;
+    $("nodates").checked=false;draw();
+  };
+  $("cal").append(e);
+});
+function pick(id,key){$(id).onclick=function(ev){var b=ev.target.closest("button");if(!b)return;s[key]=(key==="room"&&s.room===b.dataset.v)?"":b.dataset.v;draw()}}
+pick("status","status");pick("room","room");
+$("nodates").onchange=function(){if(this.checked){s.arrive=s.leave=""}draw()};
+
+function draw(){
+  ["status","room"].forEach(function(k){$(k).querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===s[k]))})});
+  $("cal").querySelectorAll("button").forEach(function(b){
+    var x=b.dataset.d,end=x===s.arrive||x===s.leave;
+    b.className=(x>="2027-03-22"&&x<="2027-03-28"?"mmw ":"")+(end?"end ":"")+(s.leave&&x>s.arrive&&x<s.leave?"in ":"")+(x===s.arrive?"a ":"")+(x===s.leave?"z":"");
+    b.setAttribute("aria-pressed",String(!!end));
+  });
+  $("when").textContent=s.leave?fmt(s.arrive)+" to "+fmt(s.leave)+", "+nn(nights(s.arrive,s.leave)):s.arrive?"Arriving "+fmt(s.arrive)+". Now tap the day you leave.":"";
+  $("details").hidden=s.status==="out";
+}
+function crew(){
+  var all=rows.filter(function(r){return !mine||r.id!==mine.id});if(mine)all.push(mine);
+  var rank={in:0,maybe:1,out:2};
+  all.sort(function(a,b){return rank[a.status]-rank[b.status]||(a.arrive||"9").localeCompare(b.arrive||"9")||a.name.localeCompare(b.name)});
+  $("list").replaceChildren.apply($("list"),all.map(function(r){
+    var li=document.createElement("li"),n=document.createElement("b"),t=document.createElement("span");
+    n.textContent=r.name+(r.status==="maybe"?" (maybe)":"");
+    t.textContent=r.status==="out"?"Can't make it":r.arrive?fmt(r.arrive)+" to "+fmt(r.leave):"Dates TBD";
+    li.append(n,t);return li;
+  }));
+  if(!all.length){var li=document.createElement("li");li.textContent="Nobody yet. You're first.";$("list").append(li)}
+}
+function fail(t,el){$("msg").textContent=t;if(el)el.focus()}
+$("f").onsubmit=async function(ev){
+  ev.preventDefault();
+  var name=$("name").value.trim(),raw=$("budget").value,out=s.status==="out";
+  if(!name)return fail("Add your name first.",$("name"));
+  if(!out&&!s.leave&&!$("nodates").checked)return fail(s.arrive?"Tap the day you leave too.":"Pick your dates, or check the box if you don't know them yet.",$("cal").querySelector("button"));
+  if(!out&&($("budget").validity.badInput||(raw!==""&&!(+raw>0&&+raw<=5000))))return fail("Enter your budget as a dollar amount, or leave it blank.",$("budget"));
+  var body={token:token,name:name,status:s.status,arrive:out?"":s.arrive,leave:out?"":s.leave,budget:out||raw===""?null:Math.round(+raw),room:out?"":s.room,note:out?"":$("note").value.trim()};
+  $("go").disabled=true;$("msg").textContent="Sending...";
+  try{
+    var r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok)throw 0;
+    mine=(await r.json()).person;save("form",JSON.stringify(body));save("mine",JSON.stringify(mine));
+    $("msg").textContent="Got it. If plans change, open this page again on this phone and update it.";
+    $("go").textContent="Update";crew();
+  }catch(e){fail("That didn't send. Check your connection and try again.")}
+  $("go").disabled=false;
+};
+try{
+  var old=JSON.parse(load("form")||"null");mine=JSON.parse(load("mine")||"null");
+  if(old){s.status=old.status;s.arrive=old.arrive;s.leave=old.leave;s.room=old.room;$("name").value=old.name;$("budget").value=old.budget==null?"":old.budget;$("note").value=old.note;$("nodates").checked=old.status!=="out"&&!old.arrive;$("go").textContent="Update"}
+}catch(e){}
+draw();
+// Loads once per visit on purpose. The API does a KV list(), so never poll it.
+fetch(API).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){rows=j.people;crew()}).catch(function(){
+  if(mine)crew();else{var li=document.createElement("li");li.textContent="Couldn't load the list. You can still send yours.";$("list").append(li)}
+});
+})();
+</script>
+</body>
+</html>
