@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;min-height:44px;background:none;border:0;paddi
 .try{display:flex;gap:10px;align-items:center;margin:0 0 8px}
 input{font:inherit;width:110px;padding:10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+td small{display:block;color:var(--soft);font-size:13px}
 .warn{background:var(--sun);border-radius:10px;padding:10px 14px}
 </style>
 </head>
@@ -35,7 +36,7 @@ input{font:inherit;width:110px;padding:10px;border:2px solid var(--line);border-
 <div class="try"><label for="price">If each person pays</label> <span>$<input id="price" type="number" inputmode="numeric" min="0"></span></div>
 <p id="fits" aria-live="polite"></p>
 <h2>By night</h2>
-<p class="soft">Max price is the most a place can cost that night, split evenly between everyone in and maybe, before someone goes over budget. A * means someone there hasn't given a budget.</p>
+<p class="soft">Max price only counts people who gave a budget. It's the lowest budget that night times how many of them there are, so an even split keeps everyone within budget.</p>
 <table><thead><tr><th>Night of</th><th>In</th><th>Maybe</th><th>Max price</th></tr></thead><tbody id="nights"></tbody></table>
 <h2>Everyone</h2>
 <div id="people"></div>
@@ -70,7 +71,9 @@ function draw(){
     var n=new Date(Date.UTC(2027,2,15+i)).toISOString().slice(0,10),t=act.filter(function(x){return x.arrive&&x.arrive<=n&&x.leave>n});
     if(!t.length)continue;
     var k=t.filter(function(x){return x.budget!=null}),low=Math.min.apply(null,k.map(function(x){return x.budget})),tr=document.createElement("tr"),yes=t.filter(function(x){return x.status==="in"}).length;
-    tr.append(el("td",fmt(n)),el("td",yes),el("td",t.length-yes),el("td",k.length?usd(low*t.length)+(k.length<t.length?"*":""):"No budgets"));$("nights").append(tr);
+    var cost=el("td",k.length?usd(low*k.length):"No budgets");
+    if(k.length&&k.length<t.length){var sm=el("small",k.length+" of "+t.length+" answered");cost.append(sm)}
+    tr.append(el("td",fmt(n)),el("td",yes),el("td",t.length-yes),cost);$("nights").append(tr);
   }
   if(!$("nights").children.length){var r=document.createElement("tr"),d=el("td","No dates yet.");d.colSpan=4;r.append(d);$("nights").append(r)}
   $("people").replaceChildren.apply($("people"),people.map(function(x){
